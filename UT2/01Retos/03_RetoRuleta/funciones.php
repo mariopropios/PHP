@@ -24,4 +24,22 @@
         fwrite($archivo, $visualizadoLineaGeneral ."\n");
         fclose($archivo);
     }
+
+    function leer_fichero($nomFichero) {
+        $f = fopen($nomFichero, "r"); //abrir el fichero. “r” es solo lectura
+        $contenido = fread($f, filesize($nomFichero));
+        fclose($f); //cerrar el fichero
+        return $contenido;
+    }
+
+    function apostar($array) {
+        $saldo = $array[6];
+
+        if ($saldo > 10) {
+            return "Apuesta realizada. Saldo disponible: " . $saldo;
+        } else {
+            return ("No tienes saldo suficiente para apostar");
+        }
+
+    }
 ?>

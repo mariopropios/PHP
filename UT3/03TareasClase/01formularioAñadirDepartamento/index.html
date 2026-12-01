@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio datos alumno</title>
+</head>
+<body>
+    <h2>DATOS ALUMNO</h2>
+
+    <form name="cambiobase" action="añadir_dpto.php" method="post">
+
+        <!-- Pedir datos (texto) -->
+        <label for="codigo">Introduce un código de departamento:</label><br>
+        <input type="number" id="codigo" name="codigo" required><br><br>
+
+        <label for="nombre">Introduce un nombre de departamento:</label>
+        <input type="text" id="nombre" name="nombre"><br><br>
+        
+        <!-- Botones de enviar y borrar -->
+        <input type="submit" value="enviar">
+        <input type="reset" value="borrar">
+    </form>
+</body>
+</html>

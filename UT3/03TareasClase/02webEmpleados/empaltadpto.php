@@ -1,5 +1,7 @@
 <?php
     include "conexion.php";
+    //Para informar que $conn es una variable de conexion.php
+    /** @var PDO $conn */ 
 
     if(isset($_POST["enviar"])){
         // 1. RECOGEMOS DATOS
@@ -34,7 +36,7 @@
             }
 
             // 2.2 PREPARE
-            $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nombre_dpto) VALUES (:cod_dpto,:nom_dpto)");
+            $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nombre_dpto) VALUES (:cod_dpto,:nombre_dpto)");
             $stmt->bindParam(':cod_dpto', $cod_dpto);
             $stmt->bindParam(':nombre_dpto', $nombre_dpto);
             $stmt->execute();

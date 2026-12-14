@@ -1,5 +1,7 @@
 <?php
     include "conexion.php";
+    //Para informar que $conn es una variable de conexion.php
+    /** @var PDO $conn */ 
 
     if (isset($_POST["enviar"])) {
         // 1. RECOGEMOS DATOS
@@ -32,10 +34,11 @@
 
             // 2.4 COMMIT PARA GUARDAR
             $conn->commit();
-            echo "Empleado dado de alta correctamente<br>";
+            echo "Empleado dado de alta correctamente";
+
         } catch (PDOException $e) {
             $conn->rollback();
-            echo "Error: " . $e->getMessage() . "<br>";
+            echo "Error: " . $e->getMessage();
         }
     }
 

@@ -34,9 +34,9 @@
             }
 
             // 2.2 PREPARE
-            $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nom_dpto) VALUES (:cod_dpto,:nom_dpto)");
+            $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nombre_dpto) VALUES (:cod_dpto,:nom_dpto)");
             $stmt->bindParam(':cod_dpto', $cod_dpto);
-            $stmt->bindParam(':nom_dpto', $nombre_dpto);
+            $stmt->bindParam(':nombre_dpto', $nombre_dpto);
             $stmt->execute();
 
             // 2.4 COMMIT PARA GUARDAR DPTO
@@ -48,4 +48,7 @@
             echo "Error: " . $e->getMessage();
         }
     }
+
+    // 3. CERRAMOS CONEXIÓN
+    $conn = null;
 ?>

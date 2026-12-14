@@ -1,43 +1,51 @@
 <?php
-    // DATOS DE LA BASE DE DATOS
-    $servername = "localhost";
-    $username = "root";
-    $password = "";
-    $dbname="empleados";
+    include "conexion.php";
 
-    try {
-        // 1. CONEXIÓN
-        $conn = new PDO("mysql:host=$servername;dbname=$dbname", $username, $password);
+    if(isset($_POST["enviar"])){
+        // 1. RECOGEMOS DATOS
+        $nombre_dpto = trim($_POST["nombre"]);
 
-        $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        // 2. BLOQUE AÑADIR DEPARTAMENTO
+        try{
+            // 2.1 TRANSACCIÓN
+            $conn->beginTransaction();
 
-        // 2. TRANSACCIÓN
-        $conn->beginTransaction(); // --- Necesario para dividir en bloques las sentencias
+            // Sacamos último departamento que hay en la BD
+            $stmt = $conn -> prepare("SELECT cod_dpto FROM departamento ORDER BY cod_dpto DESC LIMIT 1");
+            $stmt->execute();
+            // Guardamos ese último departamento en una variable
+            $stmt->setFetchMode(PDO::FETCH_ASSOC);
+            $fila = $stmt->fetch();
 
-        // 2.1. PREPARE
-        $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nom_dpto) VALUES (:cod_dpto,:nom_dpto)");
-        $stmt->bindParam(':cod_dpto', $cod_dpto);
-        $stmt->bindParam(':nom_dpto', $nom_dpto);
+            // Backend sumar cod_dpto
+            if($fila){
+                $ultimo = $fila["cod_dpto"];
+                $sinLetra = substr($ultimo, 1);
+                $numero = $sinLetra + 1;
 
-        // 2.2. INSERT
-        $cod_dpto = 'D008';
-	    $nom_dpto = 'COMPRAS';
-        $stmt->execute();
+                if($numero < 10){
+                    $cod_dpto = "D00" . $numero;
+                }else{
+                    $cod_dpto = "D0" . $numero;
+                }
 
-        // 2.2. OTHER INSERT
-        $cod_dpto = 'D009';
-	    $nom_dpto = 'VENTAS';
-        $stmt->execute();
-        
-        // 3. COMMIT PARA GUARDAR
-        $conn->commit(); // --- Necesario para guardar la inserción
-        echo "Departamento añadido correctamente";
+            }else{
+                $cod_dpto = "D001"; // Cuando no haya ningun departamento
+            }
+
+            // 2.2 PREPARE
+            $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nom_dpto) VALUES (:cod_dpto,:nom_dpto)");
+            $stmt->bindParam(':cod_dpto', $cod_dpto);
+            $stmt->bindParam(':nom_dpto', $nombre_dpto);
+            $stmt->execute();
+
+            // 2.4 COMMIT PARA GUARDAR DPTO
+            $conn->commit();
+            echo "Departamento añadido correctamente: $cod_dpto - $nombre_dpto<br>";
+
+        } catch (PDOException $e){
+            $conn -> rollBack();
+            echo "Error: " . $e->getMessage();
+        }
     }
-    catch(PDOException $e){
-        echo $sql . "<br>" . $e->getMessage();
-        $conn->rollback();
-    }
-
-    // 4. CERRAR CONEXIÓN
-    $conn = null;
 ?>

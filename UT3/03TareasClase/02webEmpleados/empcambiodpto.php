@@ -41,10 +41,26 @@
             }
 
         }catch(PDOException  $e){
+            /*
             $conn->rollback();
+            echo "Error: " . $e->getMessage();
+            */
+            
+            if ($conn->inTransaction()) {
+                $conn->rollback();
+            }
             echo "Error: " . $e->getMessage();
         }
     }
+
+    // 3. LISTAS PARA EL FORMULARIO
+    $stmt = $conn->prepare("SELECT dni, nombre, apellidos FROM empleado ORDER BY apellidos, nombre");
+    $stmt->execute();
+    $empleados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $stmt = $conn->prepare("SELECT cod_dpto, nombre_dpto FROM departamento ORDER BY nombre_dpto");
+    $stmt->execute();
+    $departamentos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,6 +71,32 @@
 </head>
 <body>
     <h1>Cambio de departamento</h1>
+
+    <form name="cambio" action="empcambiodpto.php" method="post">
+        <label for="dni">DNI del Empleado:</label><br>
+        <select id="dni" name="dni" required>
+            <?php
+                foreach ($empleados as $empleado) {
+                    echo "<option value='" . $empleado["dni"] . "'>";
+                    echo $empleado["apellidos"] . ", " . $empleado["nombre"];
+                    echo "</option>";
+                }
+            ?>
+        </select><br><br>
+
+        <label for="cod_dpto">Nuevo departamento:</label><br>
+        <select id="cod_dpto" name="cod_dpto" required>
+            <?php
+                foreach ($departamentos as $departamento) {
+                    echo "<option value='" . $departamento["cod_dpto"] . "'>";
+                    echo $departamento["nombre_dpto"];
+                    echo "</option>";
+                }
+            ?>
+        </select><br><br>
+
+        <input type="submit" name="enviar" value="enviar">
+    </form>
 </body>
 </html>
 <?php

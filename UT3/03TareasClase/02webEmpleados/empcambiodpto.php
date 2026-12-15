@@ -41,14 +41,7 @@
             }
 
         }catch(PDOException  $e){
-            /*
             $conn->rollback();
-            echo "Error: " . $e->getMessage();
-            */
-            
-            if ($conn->inTransaction()) {
-                $conn->rollback();
-            }
             echo "Error: " . $e->getMessage();
         }
     }

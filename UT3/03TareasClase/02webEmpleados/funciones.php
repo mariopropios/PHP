@@ -1,0 +1,65 @@
+<?php
+    //--------- FUNCIONES DE BASE DE DATOS
+
+    // 1. CONEXIÓN A LA BASE DE DATOS
+    function conexion_base_datos(){
+        // DATOS DE LA BASE DE DATOS
+        $servername = "localhost";
+        $username = "root";
+        $password = "";
+        $dbname = "empleados";
+
+        try{
+            // 1. CONEXIÓN
+            $conn = new PDO("mysql:host=$servername;dbname=$dbname;charset=utf8", $username, $password);
+            
+            $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+            return $conn;
+        } catch (PDOException $e){
+            echo "Fallo en la conexión: " . $e->getMessage();
+
+            exit; // Para que no intente ninguna acción si no conectó bien
+        }
+    }
+
+    // 2. BUSCAR EL ÚLTIMO DEPARTAMENTO Y SUMAR 1
+    function buscar_ultimo_departamento($conn){
+        // Sacamos último departamento que hay en la BD
+        $stmt = $conn -> prepare("SELECT cod_dpto FROM departamento ORDER BY cod_dpto DESC LIMIT 1");
+        $stmt->execute();
+        // Guardamos ese último departamento en una variable
+        $stmt->setFetchMode(PDO::FETCH_ASSOC);
+        $fila = $stmt->fetch();
+
+        // Backend sumar cod_dpto
+        if ($fila) {
+            // 1º sacamos el número (Quitando el primer carácter)
+            $numero = substr($fila["cod_dpto"], 1) + 1;
+            // 2º volver a poner los 0 
+            $cod_dpto = "D" . str_pad($numero, 3, "0", STR_PAD_LEFT);
+        } else {
+            $cod_dpto = "D001";
+        }
+
+        return $cod_dpto;
+    }
+
+    // 3. INSERTAR DEPARTAMENTO
+    function insertar_departamento($conn){
+        $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nombre_dpto) VALUES (:cod_dpto,:nombre_dpto)");
+        $stmt->bindParam(':cod_dpto', $cod_dpto);
+        $stmt->bindParam(':nombre_dpto', $nombre_dpto);
+        $stmt->execute();
+    }
+
+    //--------- FUNCIONES DE PROGRAMA
+
+    // 1. LIMPIAR DATOS
+    function test_input($data) {
+        $data = trim($data);
+        $data = stripslashes($data);
+        $data = htmlspecialchars($data);
+        return $data;
+    }
+?>

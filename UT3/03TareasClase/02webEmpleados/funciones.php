@@ -46,7 +46,7 @@
     }
 
     // 3. INSERTAR DEPARTAMENTO
-    function insertar_departamento($conn,$cod_dpto, $nombre_dpt){
+    function insertar_departamento($conn,$cod_dpto, $nombre_dpto){
         $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nombre_dpto) VALUES (:cod_dpto,:nombre_dpto)");
         $stmt->bindParam(':cod_dpto', $cod_dpto);
         $stmt->bindParam(':nombre_dpto', $nombre_dpto);

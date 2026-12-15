@@ -46,10 +46,29 @@
     }
 
     // 3. INSERTAR DEPARTAMENTO
-    function insertar_departamento($conn){
+    function insertar_departamento($conn,$cod_dpto, $nombre_dpt){
         $stmt = $conn->prepare("INSERT INTO departamento (cod_dpto,nombre_dpto) VALUES (:cod_dpto,:nombre_dpto)");
         $stmt->bindParam(':cod_dpto', $cod_dpto);
         $stmt->bindParam(':nombre_dpto', $nombre_dpto);
+        $stmt->execute();
+    }
+
+    // 4. INSERTAR EMPLEADO
+    function insertar_empleado($conn,$dni,$nombre,$apellidos,$fecha_nac,$salario){
+        $stmt = $conn->prepare("INSERT INTO empleado (dni, nombre, apellidos, fecha_nac, salario) VALUES (:dni, :nombre, :apellidos, :fecha_nac, :salario)");
+        $stmt->bindParam(":dni", $dni);
+        $stmt->bindParam(":nombre", $nombre);
+        $stmt->bindParam(":apellidos", $apellidos);
+        $stmt->bindParam(":fecha_nac", $fecha_nac);
+        $stmt->bindParam(":salario", $salario);
+        $stmt->execute();
+    }
+
+    // 5. INSERTAR EMPLEADO EN DEPARTAMENTO
+    function insertar_empleado_en_departamento($conn,$dni,$cod_dpto){
+        $stmt = $conn->prepare("INSERT INTO emple_depart (dni, cod_dpto, fecha_ini, fecha_fin) VALUES (:dni, :cod_dpto, CURDATE(), NULL)");
+        $stmt->bindParam(":dni", $dni);
+        $stmt->bindParam(":cod_dpto", $cod_dpto);
         $stmt->execute();
     }
 

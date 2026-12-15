@@ -1,10 +1,11 @@
 <?php
     include "funciones.php";
-    
-    $conn = conexion_base_datos();
 
     if(isset($_POST["enviar"])){
-        // 1. RECOGEMOS DATOS
+        // 1. REALIZAMOS CONEXIÓN
+        $conn = conexion_base_datos();
+
+        // 1.1 RECOGEMOS DATOS
         $nombre_dpto = test_input($_POST["nombre"]);
 
         // 2. BLOQUE AÑADIR DEPARTAMENTO
@@ -13,10 +14,10 @@
             $conn->beginTransaction();
 
             // 2.2 Función buscar último departamento
-            buscar_ultimo_departamento($conn);
+            $cod_dpto = buscar_ultimo_departamento($conn);
 
             // 2.2 Función insertar departamento
-            insertar_departamento($conn);
+            insertar_departamento($conn,$cod_dpto, $nombre_dpt);
 
             // 2.4 COMMIT PARA GUARDAR DPTO
             $conn->commit();

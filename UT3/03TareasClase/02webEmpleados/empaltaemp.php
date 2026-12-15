@@ -1,13 +1,14 @@
 <?php
-    include "conexion.php";
-    //Para informar que $conn es una variable de conexion.php
-    /** @var PDO $conn */ 
+    include "funciones.php";
 
     if (isset($_POST["enviar"])) {
-        // 1. RECOGEMOS DATOS
-        $dni = trim($_POST["dni"]);
-        $nombre = trim($_POST["nombre"]);
-        $apellidos = trim($_POST["apellidos"]);
+        // 1. REALIZAMOS CONEXIÓN
+        $conn = conexion_base_datos();
+
+        // 1.1 RECOGEMOS DATOS
+        $dni = test_input($_POST["dni"]);
+        $nombre = test_input($_POST["nombre"]);
+        $apellidos = test_input($_POST["apellidos"]);
         $fecha_nac = $_POST["fecha_nac"];
         $salario = $_POST["salario"];
         $cod_dpto = $_POST["cod_dpto"];
@@ -17,20 +18,11 @@
             // 2.1 TRANSACCIÓN
             $conn->beginTransaction();
 
-            // 2.2 INSERTAR EMPLEADO
-            $stmt = $conn->prepare("INSERT INTO empleado (dni, nombre, apellidos, fecha_nac, salario) VALUES (:dni, :nombre, :apellidos, :fecha_nac, :salario)");
-            $stmt->bindParam(":dni", $dni);
-            $stmt->bindParam(":nombre", $nombre);
-            $stmt->bindParam(":apellidos", $apellidos);
-            $stmt->bindParam(":fecha_nac", $fecha_nac);
-            $stmt->bindParam(":salario", $salario);
-            $stmt->execute();
+            // 2.2 Función insertar empleado
+            insertar_empleado($conn,$dni,$nombre,$apellidos,$fecha_nac,$salario);
 
-            // 2.3 INSERTAR EMPLEADO EN DEPARTAMENTO
-            $stmt = $conn->prepare("INSERT INTO emple_depart (dni, cod_dpto, fecha_ini, fecha_fin) VALUES (:dni, :cod_dpto, CURDATE(), NULL)");
-            $stmt->bindParam(":dni", $dni);
-            $stmt->bindParam(":cod_dpto", $cod_dpto);
-            $stmt->execute();
+            // 2.3 Función insertar empleado en departamento
+            insertar_empleado_en_departamento($conn,$dni,$cod_dpto);
 
             // 2.4 COMMIT PARA GUARDAR
             $conn->commit();

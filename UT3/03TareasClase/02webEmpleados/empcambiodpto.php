@@ -1,15 +1,15 @@
 <?php
-    include "conexion.php";
-    //Para informar que $conn es una variable de conexion.php
-    /** @var PDO $conn */
+    include "funciones.php";
 
     if(isset($_POST["enviar"])){
+        // 1. REALIZAMOS CONEXIÓN
+        $conn = conexion_base_datos();
 
-        // 1. RECOGEMOS DATOS
-        $dni = $_POST["dni"];
-        $cod_dpto = $_POST["cod_dpto"];
+        // 1.1 RECOGEMOS DATOS
+        $dni = test_input($_POST["dni"]);
+        $cod_dpto = test_input($_POST["cod_dpto"]);
 
-        // 2. CAMBIAR DEPARTAMENTO
+        // 2. BLOQUE CAMBIAR DEPARTAMENTO
         try{
             // Agarramos el empleado con su dni
             $stmt = $conn->prepare("SELECT cod_dpto FROM emple_depart WHERE dni = :dni AND fecha_fin IS NULL");

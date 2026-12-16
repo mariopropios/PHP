@@ -72,6 +72,39 @@
         $stmt->execute();
     }
 
+    // 6. BUSCAR EMPLEADO POR SU DNI
+    function buscar_empleado_dni($conn,$dni){
+        $stmt = $conn->prepare("SELECT cod_dpto FROM emple_depart WHERE dni = :dni AND fecha_fin IS NULL");
+        $stmt->bindParam(":dni", $dni);
+        $stmt->execute();
+        $empleado_a_cambiar = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $empleado_a_cambiar;
+    }
+
+    // 7. CERRAR DEPARTAMENTO
+    function cerrar_departamento($conn,$dni){
+        $stmt = $conn->prepare("UPDATE emple_depart SET fecha_fin = CURDATE() WHERE dni = :dni AND fecha_fin IS NULL");
+        $stmt->bindParam(":dni", $dni);
+        $stmt->execute();
+    }
+
+    // 8. VISUALIZAR FORMULARIO EMPLEADOS
+    function visualizar_empleados($conn){
+        $stmt = $conn->prepare("SELECT dni, nombre, apellidos FROM empleado ORDER BY apellidos, nombre");
+        $stmt->execute();
+        $empleados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $empleados;
+    }
+
+    // 8. VISUALIZAR FORMULARIO DEPARTAMENTOS
+    function visualizar_departamentos($conn){
+        $stmt = $conn->prepare("SELECT cod_dpto, nombre_dpto FROM departamento ORDER BY nombre_dpto");
+        $stmt->execute();
+        $departamentos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $departamentos;
+    }
+
     //--------- FUNCIONES DE PROGRAMA
 
     // 1. LIMPIAR DATOS

@@ -17,7 +17,7 @@
             $cod_dpto = buscar_ultimo_departamento($conn);
 
             // 2.2 Función insertar departamento
-            insertar_departamento($conn,$cod_dpto, $nombre_dpt);
+            insertar_departamento($conn,$cod_dpto, $nombre_dpto);
 
             // 2.4 COMMIT PARA GUARDAR DPTO
             $conn->commit();

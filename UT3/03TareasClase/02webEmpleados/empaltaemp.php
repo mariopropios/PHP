@@ -1,9 +1,11 @@
 <?php
     include "funciones.php";
 
+    // 1. REALIZAMOS CONEXIÓN
+    $conn = conexion_base_datos();
+
     if (isset($_POST["enviar"])) {
-        // 1. REALIZAMOS CONEXIÓN
-        $conn = conexion_base_datos();
+        
 
         // 1.1 RECOGEMOS DATOS
         $dni = test_input($_POST["dni"]);
@@ -35,10 +37,7 @@
     }
 
     // 3. DEPARTAMENTOS PARA EL DESPLEGABLE
-    $stmt = $conn->prepare("SELECT cod_dpto, nombre_dpto FROM departamento ORDER BY nombre_dpto");
-    $stmt->execute();
-    $stmt->setFetchMode(PDO::FETCH_ASSOC);
-    $departamentos = $stmt->fetchAll();
+    $departamentos = visualizar_departamentos($conn);
 ?>
 <!DOCTYPE html>
 <html lang="es">

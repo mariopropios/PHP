@@ -1,9 +1,11 @@
 <?php
     include "funciones.php";
+    
+    // 1. REALIZAMOS CONEXIÓN
+    $conn = conexion_base_datos();
 
     if(isset($_POST["enviar"])){
-        // 1. REALIZAMOS CONEXIÓN
-        $conn = conexion_base_datos();
+        
 
         // 1.1 RECOGEMOS DATOS
         $dni = test_input($_POST["dni"]);
@@ -11,31 +13,24 @@
 
         // 2. BLOQUE CAMBIAR DEPARTAMENTO
         try{
-            // Agarramos el empleado con su dni
-            $stmt = $conn->prepare("SELECT cod_dpto FROM emple_depart WHERE dni = :dni AND fecha_fin IS NULL");
-            $stmt->bindParam(":dni", $dni);
-            $stmt->execute();
-            $empleado_a_cambiar = $stmt->fetch(PDO::FETCH_ASSOC);
+            // 2.1 Funcion buscar empleado (por su dni)
+            $empleado_a_cambiar = buscar_empleado_dni($conn,$dni);
 
             if(!$empleado_a_cambiar){
                 echo ("Ese empleado no tiene departamento asignado actualmente <br>");
             }elseif($empleado_a_cambiar["cod_dpto"] == $cod_dpto){
                 echo ("El empleado ya está en ese departamento <br>");
             }else{
-                // 2.1 TRANSACCIÓN
+                // 2.2 TRANSACCIÓN
                 $conn->beginTransaction();
 
-                // 2.2 PREPARE
-                $stmt = $conn->prepare("UPDATE emple_depart SET fecha_fin = CURDATE() WHERE dni = :dni AND fecha_fin IS NULL");
-                $stmt->bindParam(":dni", $dni);
-                $stmt->execute();
+                // 2.3 Función cerrar departamento
+                cerrar_departamento($conn,$dni);
 
-                $stmt = $conn->prepare("INSERT INTO emple_depart (dni, cod_dpto, fecha_ini, fecha_fin) VALUES (:dni, :cod_dpto, CURDATE(), NULL)");
-                $stmt->bindParam(":dni", $dni);
-                $stmt->bindParam(":cod_dpto", $cod_dpto);
-                $stmt->execute();
+                // 2.4 Función insertar empleado en departamento
+                insertar_empleado_en_departamento($conn,$dni,$cod_dpto);
 
-                // 2.3 COMMIT
+                // 2.5 COMMIT
                 $conn->commit();
                 echo "Departamento cambiado correctamente <br>";
             }
@@ -47,13 +42,9 @@
     }
 
     // 3. LISTAS PARA EL FORMULARIO
-    $stmt = $conn->prepare("SELECT dni, nombre, apellidos FROM empleado ORDER BY apellidos, nombre");
-    $stmt->execute();
-    $empleados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $empleados = visualizar_empleados($conn);
 
-    $stmt = $conn->prepare("SELECT cod_dpto, nombre_dpto FROM departamento ORDER BY nombre_dpto");
-    $stmt->execute();
-    $departamentos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $departamentos = visualizar_departamentos($conn);
 ?>
 <!DOCTYPE html>
 <html lang="en">

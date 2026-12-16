@@ -97,7 +97,7 @@
         return $empleados;
     }
 
-    // 8. VISUALIZAR FORMULARIO DEPARTAMENTOS
+    // 9. VISUALIZAR FORMULARIO DEPARTAMENTOS
     function visualizar_departamentos($conn){
         $stmt = $conn->prepare("SELECT cod_dpto, nombre_dpto FROM departamento ORDER BY nombre_dpto");
         $stmt->execute();
@@ -105,6 +105,23 @@
         return $departamentos;
     }
 
+    // 10. EMPLEADOS QUE HAY EN UN DEPARTAMENTO
+    function empleados_actuales_departamento($conn, $cod_dpto){
+        $stmt = $conn->prepare("SELECT empleado.dni, empleado.nombre, empleado.apellidos, empleado.salario
+                                FROM departamento, emple_depart, empleado
+                                WHERE departamento.cod_dpto = emple_depart.cod_dpto
+                                AND emple_depart.dni = empleado.dni
+                                AND emple_depart.fecha_fin IS NULL
+                                AND departamento.cod_dpto = :cod_dpto");
+
+        $stmt->bindParam(":cod_dpto", $cod_dpto);
+        $stmt->execute();
+
+        $empleados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return $empleados;
+    }
+    
     //--------- FUNCIONES DE PROGRAMA
 
     // 1. LIMPIAR DATOS

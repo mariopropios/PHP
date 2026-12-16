@@ -19,7 +19,11 @@
         // 3. Repartimos y guardamos la ficha de cada jugador
         $baraja = crear_baraja();
         $jugadores = [];
-        
+
+        foreach($nombres as $nombre){
+            
+        }
+
     }
 
 ?>

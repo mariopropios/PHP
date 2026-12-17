@@ -90,6 +90,12 @@
                 }
                 echo "</ul>";
             }
+
+            // 8. Fichero resultado
+            $nombre_fichero = "resultado" . ".txt";
+            guardar_resultado($nombre_fichero, $jugadores, $num_ganadores, $total_repartido);
+            echo "<p>Fichero creado: " . $nombre_fichero . "</p>";
+
         } catch (Exception $e){
             echo "<p>" . $e->getMessage() . "</p>";
         }

@@ -32,6 +32,68 @@
 echo sprintf("Hola %s", $nombre);
 printf("Premio: %.2f", 25);
 ```
+Cada marca es un hueco. El valor se mete en ese hueco, en el mismo orden.
+
+`%s` mete un texto:
+
+```php
+sprintf("Jugador: %s", "Mario");
+// "Jugador: Mario"
+```
+
+`%d` mete un entero:
+
+```php
+sprintf("Edad: %d", 24);
+// "Edad: 24"
+```
+
+`%.2f` mete un decimal con 2 cifras:
+
+```php
+printf("Premio: %.2f", 25);
+// Premio: 25.00
+
+printf("Premio: %.2f", 12.5);
+// Premio: 12.50
+```
+
+`%03d` rellena el entero con ceros hasta 3 cifras:
+
+```php
+sprintf("%03d", 1);   // "001"
+sprintf("%03d", 24);  // "024"
+sprintf("D%03d", 1);  // "D001"
+```
+
+`%b` pasa el número a binario:
+
+```php
+sprintf("%b", 5); // "101"
+sprintf("%b", 8); // "1000"
+```
+
+`%08b` deja el binario en 8 cifras, rellenando con ceros:
+
+```php
+sprintf("%08b", 5); // "00000101"
+sprintf("%08b", 8); // "00001000"
+```
+
+Con varios huecos, los valores van en el mismo orden que las marcas:
+
+```php
+printf("%s recibe %.2f", "Ana", 25);
+// Ana recibe 25.00
+```
+
+`sprintf` devuelve el texto y se puede guardar. `printf` lo muestra directamente.
+
+```php
+$texto = sprintf("Hola %s", $nombre);
+echo $texto;
+printf("Hola %s", $nombre);
+```
 
 ## 2. Condiciones y bucles
 

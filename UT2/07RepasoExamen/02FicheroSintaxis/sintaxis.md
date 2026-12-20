@@ -161,6 +161,12 @@ include "funciones.php";
 </form>
 ```
 
+Si el formulario y el PHP están en el mismo archivo `.php`, el formulario se envía a sí mismo:
+
+```php
+<form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+```
+
 ```php
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["enviar"])) {
     $nombre = test_input($_POST["jugador1"]);
@@ -275,7 +281,7 @@ for ($i = 1; $i <= 10; $i++) {
 }
 
 echo "</table>";
-
+```
 ```php
 $conteo = array_count_values([6, 6, 2]);
 // [6 => 2, 2 => 1]
@@ -312,6 +318,71 @@ file_put_contents("datos.txt", $linea . "\n", FILE_APPEND);
 - `fwrite` escribe.
 - `fclose` lo cierra.
 - `FILE_APPEND` añade sin borrar lo que ya había.
+- `file_exists` por ejemplo `file_exists("alumnos1.txt")`  Verdadero si el fichero existe. Se mira antes de leerlo 
+
+Línea de ancho fijo. Cada dato se rellena con espacios hasta su longitud y luego se juntan:
+
+Línea de ancho fijo. Cada dato se rellena hasta su longitud y luego se juntan:
+
+```php
+// Alarga el nombre hasta 40 caracteres. Rellena con espacios a la derecha
+$nombre = str_pad($nombre, 40, " "); // 40
+
+// Igual, hasta 41. Si no se pone el relleno, usa espacios a la derecha
+$apellido1 = str_pad($apellido1, 41); // 81
+
+// Pega los dos textos, ya con su ancho fijo
+$linea = $nombre . $apellido1;
+
+// "a" abre el fichero para añadir al final. Si no existe, lo crea
+$archivo = fopen("alumnos1.txt", "a");
+
+// Escribe la línea. \n hace que el siguiente alumno empiece en otra fila
+fwrite($archivo, $linea . "\n");
+
+// Cierra el fichero
+fclose($archivo);
+```
+
+Lectura línea a línea, como en clase:
+
+```php
+// Cada línea del fichero pasa a ser una posición del array
+$lineas = file("alumnos1.txt");
+
+// Una vuelta por cada línea
+foreach ($lineas as $linea) {
+    // substr(texto, desde, cuantos). trim quita los espacios del relleno
+    $nombre    = trim(substr($linea, 0, 40));  // caracteres 1 a 40
+    $apellido1 = trim(substr($linea, 40, 41)); // caracteres 41 a 81
+    $apellido2 = trim(substr($linea, 81, 42)); // caracteres 82 a 123
+    $fecha     = trim(substr($linea, 123, 10)); // caracteres 124 a 133
+    $localidad = trim(substr($linea, 133, 27)); // caracteres 134 a 160
+}
+```
+
+Datos de un fichero:
+
+```php
+basename($ruta);                                 // solo el nombre
+realpath($ruta);                                 // ruta completa
+filesize($ruta);                                 // tamaño en bytes
+number_format(filesize($ruta), 0, ',', '.');     // 1245 → 1.245
+date("d/m/Y", fileatime($ruta));                 // último acceso
+date("d/m/Y", filemtime($ruta));                 // última modificación
+strtoupper(pathinfo($ruta, PATHINFO_EXTENSION)); // extensión en mayúsculas
+```
+
+Copiar, renombrar y borrar:
+
+```php
+dirname($destino);              // carpeta de esa ruta
+file_exists($origen);           // true si existe
+mkdir($carpeta, 0777, true);    // crea la carpeta
+copy($origen, $destino);        // copia el fichero
+rename($origen, $destino);      // renombra o mueve
+unlink($origen);                // borra el fichero
+```
 
 ## 9. Fecha
 
